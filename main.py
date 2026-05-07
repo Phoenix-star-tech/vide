@@ -43,13 +43,24 @@ def _format_duration(seconds: Optional[int | float]) -> str:
     return f"{m}:{s:02d}"
 
 
+def get_ydl_options():
+    return {
+        "format": "bestaudio/best",
+        "quiet": True,
+        "no_warnings": True,
+        "extract_flat": "in_playlist",
+        "nocheckcertificate": True,
+        "skip_download": True,
+        # Better bypass for cloud IP blocking
+        "extractor_args": {"youtube": {"player_client": ["android", "web"]}},
+    }
+
+
 def _run_ytdlp_search(query: str, limit: int = 15) -> list[dict]:
     """Search YouTube using yt-dlp as a library."""
     ydl_opts = {
-        "quiet": True,
-        "no_warnings": True,
+        **get_ydl_options(),
         "extract_flat": True,
-        "skip_download": True,
     }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -90,10 +101,9 @@ def _get_stream_url(video_id: str) -> dict:
 
     url = f"https://www.youtube.com/watch?v={video_id}"
     ydl_opts = {
-        "quiet": True,
-        "no_warnings": True,
+        **get_ydl_options(),
         "format": "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best",
-        "skip_download": True,
+        "extract_flat": False,
     }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
